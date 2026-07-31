@@ -19,8 +19,8 @@ class DatabaseSeeder extends Seeder
 
        $this->call([
             Userseeder::class,
+            Tagseeder::class,
             Postseeder::class,
-            Tagseeder::class
        ]);
     }
 }

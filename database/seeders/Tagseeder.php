@@ -14,11 +14,9 @@ class Tagseeder extends Seeder
      */
     public function run(): void
     {
-        $tag1 = Tag::create(['name' => 'PHP']);
-        $tag2 =Tag::create(['name' => 'JS']);
-        Tag::create(['name' => 'HTML']);
-
-        $post = Post::first();
-        $post->tags()->attach([$tag1->id, $tag2->id]);
+        $tag1 = Tag::create(['name' => 'PHP (tag1)']);
+        $tag2 = Tag::create(['name' => 'JS (tag2)']);
+        $tag3 = Tag::create(['name' => 'HTML(tag3)']);
+        $tag4 = Tag::create(['name' => 'React (tag4)']);
     }
 }

@@ -13,33 +13,41 @@ class Postseeder extends Seeder
      */
     public function run(): void
     {
-        Post::create([
+        $post1 = Post::create([
             'title' => 'Post 1',
             'slug' => 'slugADs-teste 1',
             'body' => 'Post 1 body',
             'cover' => 'https://blblblblbblalbla/',
+            'status' => 'PUBLISHED',
             'authorId' => 1
         ]);
-        Post::create([
+        $post1->tags()->attach([1, 2]);
+        $post2 = Post::create([
             'title' => 'Post 2',
             'slug' => 'slugADs-teste 2',
             'body' => 'Post 2 body',
             'cover' => 'https://blblblblbblalbla/',
+            'status' => 'PUBLISHED',
             'authorId' => 1
         ]);
-        Post::create([
+        $post2->tags()->attach([1, 2, 3 ]);
+        $post3 = Post::create([
             'title' => 'Post 3',
             'slug' => 'slugADs-teste 3',
             'body' => 'Post 3 body',
             'cover' => 'https://blblblblbblalbla/',
+            'status' => 'PUBLISHED',
             'authorId' => 1
         ]);
-        Post::create([
+        $post3->tags()->attach([2, 3]);
+        $post4 = Post::create([
             'title' => 'Post 4',
             'slug' => 'slugADs-teste 4',
             'body' => 'Post 4 body',
             'cover' => 'https://blblblblbblalbla/',
+            'status' => 'DRAFT',
             'authorId' => 1
         ]);
+        $post4->tags()->attach([1, 2, 3, 4]);
     }
 }
