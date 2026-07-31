@@ -1,58 +1,287 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# DevBlog API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Este projeto é uma API em Laravel para um blog simples, com autenticação via Sanctum e endpoints públicos e administrativos. A documentação abaixo explica o que cada controller faz, quais endpoints existem e como eles podem ser utilizados.
 
-## About Laravel
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Estrutura dos controllers principais
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### AuthController
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Responsável por tudo relacionado à autenticação.
 
-## Learning Laravel
+Funções:
+- cadastrar novos usuários;
+- fazer login;
+- validar um token autenticado.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Arquivos relacionados:
+- app/Http/Controllers/AuthController.php
+- routes/api.php
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### PostController
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Responsável por expor os posts públicos do blog.
 
-## Agentic Development
+Funções:
+- listar posts publicados;
+- buscar um post por slug;
+- buscar posts relacionados por tags.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Arquivo:
+- app/Http/Controllers/PostController.php
 
-```bash
-composer require laravel/boost --dev
+### AdminController
 
-php artisan boost:install
+Responsável por operações administrativas do blog.
+
+Funções:
+- listar posts do usuário autenticado;
+- buscar um post específico do usuário;
+- excluir um post;
+- criar um novo post com tags e imagem de capa.
+
+Arquivo:
+- app/Http/Controllers/AdminController.php
+
+## Autenticação
+
+A autenticação desta API usa Laravel Sanctum. Quando um usuário faz login ou se cadastra, a API retorna um token. Esse token deve ser enviado no header Authorization nas rotas protegidas.
+
+Exemplo:
+
+```http
+Authorization: Bearer SEU_TOKEN
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Endpoints da API
 
-## Contributing
+Todos os endpoints da API ficam sob o prefixo /api.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Endpoints públicos
 
-## Code of Conduct
+### 1. Listar posts públicos
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Endpoint:
 
-## Security Vulnerabilities
+```http
+GET /api/posts
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Descrição:
+- retorna os posts com status PUBLISHED;
+- a resposta contém uma lista de posts e a página atual.
 
-## License
+Exemplo com cURL:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+curl http://localhost:8000/api/posts
+```
+
+### 2. Buscar um post por slug
+
+Endpoint:
+
+```http
+GET /api/posts/{slug}
+```
+
+Descrição:
+- retorna os detalhes de um post específico;
+- só funciona se o post estiver publicado.
+
+Exemplo:
+
+```bash
+curl http://localhost:8000/api/posts/meu-post
+```
+
+### 3. Buscar posts relacionados
+
+Endpoint:
+
+```http
+GET /api/posts/{slug}/related
+```
+
+Descrição:
+- retorna posts relacionados com base nas tags do post atual.
+
+## Endpoints de autenticação
+
+### 4. Cadastro de usuário
+
+Endpoint:
+
+```http
+POST /api/auth/signup
+```
+
+Campos esperados:
+
+```json
+{
+  "name": "João Silva",
+  "email": "joao@email.com",
+  "password": "123456"
+}
+```
+
+Resposta:
+
+```json
+{
+  "user": {
+    "id": 1,
+    "name": "João Silva",
+    "email": "joao@email.com"
+  },
+  "token": "token-gerado"
+}
+```
+
+### 5. Login
+
+Endpoint:
+
+```http
+POST /api/auth/signin
+```
+
+Campos esperados:
+
+```json
+{
+  "email": "joao@email.com",
+  "password": "123456"
+}
+```
+
+Resposta:
+
+```json
+{
+  "user": {
+    "id": 1,
+    "name": "João Silva",
+    "email": "joao@email.com"
+  },
+  "token": "token-gerado"
+}
+```
+
+### 6. Validar token
+
+Endpoint:
+
+```http
+POST /api/auth/validate
+```
+
+Descrição:
+- valida se o token enviado é válido;
+- retorna os dados do usuário autenticado.
+
+Exemplo:
+
+```bash
+curl -X POST http://localhost:8000/api/auth/validate \
+  -H "Authorization: Bearer SEU_TOKEN"
+```
+
+## Endpoints administrativos
+
+Esses endpoints exigem autenticação via Sanctum.
+
+### 7. Listar posts do usuário autenticado
+
+Endpoint:
+
+```http
+GET /api/admin/posts
+```
+
+Descrição:
+- retorna os posts criados pelo usuário logado.
+
+### 8. Buscar um post do usuário autenticado
+
+Endpoint:
+
+```http
+GET /api/admin/posts/{slug}
+```
+
+Descrição:
+- retorna um post específico pertencente ao usuário autenticado.
+
+### 9. Excluir um post
+
+Endpoint:
+
+```http
+DELETE /api/admin/posts/{slug}
+```
+
+Descrição:
+- remove um post pertencente ao usuário autenticado.
+
+### 10. Criar um novo post
+
+Endpoint:
+
+```http
+POST /api/admin/posts
+```
+
+Campos esperados:
+
+```json
+{
+  "title": "Meu novo post",
+  "body": "Conteúdo do post",
+  "status": "DRAFT",
+  "tags": "laravel,php"
+}
+```
+
+Observações:
+- o campo title é obrigatório;
+- o campo body é obrigatório;
+- o status pode ser PUBLISHED ou DRAFT;
+- o campo tags aceita uma string separada por vírgulas;
+- é possível enviar uma imagem de capa em cover.
+
+## Como funciona cada controller em resumo
+
+### AuthController
+- cria usuários;
+- autentica usuários;
+- fornece tokens para proteger outras rotas.
+
+### PostController
+- serve conteúdo público para visitantes;
+- não exige autenticação.
+
+### AdminController
+- serve conteúdo privado para autores/autores autenticados;
+- permite criar, listar e remover posts.
+
+## Como executar o projeto localmente
+
+```bash
+php artisan serve
+```
+
+A API ficará disponível em:
+
+```text
+http://localhost:8000/api
+```
+
+## Resumo
+
+- AuthController: autenticação.
+- PostController: posts públicos.
+- AdminController: gestão de posts autenticada.
+
+Essa estrutura separa bem as responsabilidades da aplicação e facilita a manutenção do projeto.
